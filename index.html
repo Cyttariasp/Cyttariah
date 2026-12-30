@@ -24,7 +24,7 @@
       radial-gradient(34% 34% at 75% 65%, rgba(167,139,250,.14), transparent 70%);
     filter: blur(20px); pointer-events: none;
   }
-  main { position: relative; text-align: center; max-width: 640px; }
+  main { position: relative; text-align: center; max-width: 640px; display: grid; gap: 18px; }
   .card {
     padding: 56px 48px; border-radius: 28px;
     background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
@@ -59,6 +59,12 @@
   @keyframes pulse { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
   @media (prefers-reduced-motion: reduce) { .dot { animation: none; opacity: .8 } .widget .pulse { animation: none; box-shadow: 0 0 0 3px rgba(52,211,153,.25); } }
   @media (max-width: 520px) { .card { padding: 40px 26px; border-radius: 22px; } }
+  .card.secondary { padding: 26px 36px; border-radius: 22px; }
+  .card.secondary .sub { font-size: .78rem; letter-spacing: .24em; margin-bottom: 10px; }
+  .wx { display: flex; align-items: baseline; justify-content: center; gap: 12px; }
+  .wx .temp { font-family: Georgia, "Times New Roman", serif; font-size: 2.2rem; font-weight: 500; color: #dbeafe; line-height: 1; }
+  .wx .desc { color: #9fb3d1; font-size: .95rem; }
+  .wx .meta { color: #6f86a6; font-size: .78rem; margin: 8px 0 0; }
 </style>
 </head>
 <body>
@@ -73,6 +79,14 @@
         <span class="time" id="clock">--:--:--</span>
         <span class="today" id="today"></span>
       </div>
+    </section>
+    <section class="card secondary" aria-label="Clima actual en Santiago">
+      <p class="sub">Santiago · ahora</p>
+      <div class="wx">
+        <span class="temp" id="wx-temp">--°</span>
+        <span class="desc" id="wx-desc">cargando…</span>
+      </div>
+      <p class="meta" id="wx-meta"></p>
     </section>
   </main>
   <script>
@@ -89,6 +103,25 @@
       }
       tick();
       setInterval(tick, 1000);
+    })();
+    (function () {
+      var temp = document.getElementById("wx-temp");
+      var desc = document.getElementById("wx-desc");
+      var meta = document.getElementById("wx-meta");
+      var codes = { 0: "despejado", 1: "casi despejado", 2: "parcialmente nublado", 3: "nublado", 45: "niebla", 48: "niebla", 51: "llovizna", 53: "llovizna", 55: "llovizna", 56: "llovizna helada", 57: "llovizna helada", 61: "lluvia débil", 63: "lluvia", 65: "lluvia fuerte", 66: "lluvia helada", 67: "lluvia helada", 71: "nieve", 73: "nieve", 75: "nieve", 77: "nieve", 80: "chubascos", 81: "chubascos", 82: "chubascos fuertes", 85: "chubascos de nieve", 86: "chubascos de nieve", 95: "tormenta", 96: "tormenta con granizo", 99: "tormenta con granizo" };
+      function load() {
+        fetch("https://api.open-meteo.com/v1/forecast?latitude=-33.4489&longitude=-70.6693&current=temperature_2m,apparent_temperature,weather_code&timezone=America%2FSantiago")
+          .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+          .then(function (d) {
+            var c = d.current;
+            temp.textContent = Math.round(c.temperature_2m) + "°";
+            desc.textContent = codes[c.weather_code] || "";
+            meta.textContent = "sensación " + Math.round(c.apparent_temperature) + "° · " + new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+          })
+          .catch(function () { desc.textContent = "sin datos ahora"; });
+      }
+      load();
+      setInterval(load, 600000);
     })();
   </script>
 </body>
