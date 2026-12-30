@@ -3,20 +3,13 @@
 Sitio estático de **cyttariah.com**, servido con Cloudflare Pages.
 
 - `index.html` — página actual ("cyttaria — Sitio en construcción"), autocontenida (HTML+CSS, sin dependencias).
-- Hosting: proyecto `cyttariah` en Cloudflare Pages (`cyttariah.pages.dev`), con los dominios `cyttariah.com` y `www.cyttariah.com`.
-- DNS: CNAME de apex y `www` a `cyttariah.pages.dev` (proxied). El correo del dominio vive en iCloud (MX/SPF/DKIM) y no depende de este repo.
+- Hosting: proyecto `cyttariah-git` en Cloudflare Pages (`cyttariah-git.pages.dev`), conectado a este repo de GitHub (Git integration), con los dominios `cyttariah.com` y `www.cyttariah.com`.
+- DNS: CNAME de apex y `www` a `cyttariah-git.pages.dev` (proxied). El correo del dominio vive en iCloud (MX/SPF/DKIM) y no depende de este repo.
 
 ## Deploy
 
-Manual (desde una copia local del repo):
-
-```bash
-npx wrangler pages deploy . --project-name=cyttariah --branch=main
-```
-
-requiere `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el entorno.
+Automático: cada push a `main` dispara un build y deploy en Cloudflare Pages.
 
 ## Editar
 
-Todo el sitio es un solo archivo: edita `index.html` y despliega (o conecta Cloudflare Pages a este repo para deploy automático en cada push).
-
+Todo el sitio es un solo archivo: edita `index.html`, haz commit y push a `main`; en ~30 s el cambio queda publicado en https://cyttariah.com.
