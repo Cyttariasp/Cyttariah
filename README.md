@@ -19,3 +19,4 @@ requiere `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el entorno.
 ## Editar
 
 Todo el sitio es un solo archivo: edita `index.html` y despliega (o conecta Cloudflare Pages a este repo para deploy automático en cada push).
+
