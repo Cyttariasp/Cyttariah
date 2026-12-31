@@ -126,6 +126,11 @@ p.note { margin: 18px 0 0; color: #6f86a6; font-size: .95rem; }
 .cols.solo { grid-template-columns: 1fr; max-width: 680px; }
 @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 22px; } }
 .plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pgroup + .pgroup { margin-top: 14px; }
+.pglabel { margin: 0 0 8px; font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: #6f86a6; }
+.pglabel[data-prio="alta"] { color: #7dd3fc; }
+.pglabel[data-prio="media"] { color: #b4a7f5; }
+.pglabel[data-prio="baja"] { color: #5f7797; }
 .plist li { display: flex; align-items: baseline; gap: 10px; color: #dbeafe; font-size: .95rem; }
 .plist li { align-items: flex-start; transition: opacity .4s ease; }
 .plist li.empty { color: #6f86a6; }
@@ -199,6 +204,22 @@ p.note { margin: 18px 0 0; color: #6f86a6; font-size: .95rem; }
 .movs .mnc { color: #dbeafe; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .movs .mmv { color: #9fb3d1; font-variant-numeric: tabular-nums; }
 .lock-hint { margin: 2px 0 14px; color: #9fb3d1; font-size: .92rem; }
+.addform { display: flex; gap: 8px; margin: 0 0 14px; }
+.addform input {
+  flex: 1; min-width: 0; padding: 9px 13px; border-radius: 12px; font-size: .9rem; color: #e8eefc;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); outline: none;
+}
+.addform input:focus { border-color: rgba(125,211,252,.55); }
+.addform select {
+  padding: 9px 8px; border-radius: 12px; font-size: .82rem; color: #dbeafe; cursor: pointer;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); outline: none;
+}
+.addform select option { background: #0b1424; color: #dbeafe; }
+.addform button {
+  flex: 0 0 auto; width: 38px; border-radius: 12px; border: none; cursor: pointer;
+  background: linear-gradient(100deg, #bbe6fe, #adbefd); color: #0b1020; font-size: 1.25rem; font-weight: 600; line-height: 1;
+}
+.addform button:disabled { opacity: .45; cursor: default; }
 .lock-form { display: flex; gap: 8px; flex-wrap: wrap; }
 .lock-form input {
   flex: 1 1 200px; padding: 10px 14px; border-radius: 12px; font-size: .95rem; color: #e8eefc;
