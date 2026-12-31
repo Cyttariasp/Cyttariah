@@ -1,0 +1,248 @@
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+
+const KEY_STORAGE = "cytt-dash-key";
+
+type Pendiente = { id: string; t: string; p: string };
+type Completada = { id?: string; t: string; fecha?: string };
+type Categoria = { nombre: string; total: number };
+type Finanzas = {
+  mes: string;
+  mesLabel: string;
+  total: number;
+  categorias: Categoria[];
+  saldo: { fecha: string; monto: number } | null;
+};
+type Summary = {
+  updated: string;
+  pendientes: Pendiente[];
+  completadas?: Completada[];
+  finanzas: Finanzas;
+};
+
+const clp = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
+const hoyChile = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date());
+
+export default function CardHermes() {
+  const [key, setKey] = useState<string>(() => localStorage.getItem(KEY_STORAGE) ?? "");
+  const [input, setInput] = useState("");
+  const [data, setData] = useState<Summary | null>(null);
+  const [error, setError] = useState("");
+  const [markErr, setMarkErr] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [marked, setMarked] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!key) return;
+    let alive = true;
+    setLoading(true);
+    setError("");
+    fetch("/api/summary", { headers: { "x-dash-key": key } })
+      .then(async (res) => {
+        if (res.status === 401) throw new Error("Clave incorrecta");
+        if (!res.ok) throw new Error("No se pudieron cargar los datos");
+        return res.json() as Promise<Summary>;
+      })
+      .then((json) => {
+        if (alive) setData(json);
+      })
+      .catch((err: unknown) => {
+        if (!alive) return;
+        setData(null);
+        setError(err instanceof Error ? err.message : "Error");
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [key]);
+
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const clean = input.trim();
+    if (!clean) return;
+    localStorage.setItem(KEY_STORAGE, clean);
+    setKey(clean);
+    setInput("");
+  }
+
+  function lock() {
+    localStorage.removeItem(KEY_STORAGE);
+    setKey("");
+    setData(null);
+    setError("");
+    setMarked({});
+  }
+
+  async function complete(p: Pendiente) {
+    if (marked[p.id]) return;
+    setMarkErr("");
+    setMarked((m) => ({ ...m, [p.id]: true }));
+    try {
+      const res = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-dash-key": key },
+        body: JSON.stringify({ id: p.id }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      // deja ver la palomita unos segundos y luego la manda a "Completadas"
+      setTimeout(() => {
+        setData((d) => {
+          if (!d) return d;
+          return {
+            ...d,
+            pendientes: d.pendientes.filter((x) => x.id !== p.id),
+            completadas: [{ t: p.t, fecha: hoyChile() }, ...(d.completadas ?? [])].slice(0, 12),
+          };
+        });
+        setMarked((m) => {
+          const n = { ...m };
+          delete n[p.id];
+          return n;
+        });
+      }, 2400);
+    } catch {
+      setMarked((m) => {
+        const n = { ...m };
+        delete n[p.id];
+        return n;
+      });
+      setMarkErr("No se pudo guardar, intenta de nuevo.");
+    }
+  }
+
+  async function undo(c: Completada) {
+    if (!c.id) return;
+    setMarkErr("");
+    try {
+      const res = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-dash-key": key },
+        body: JSON.stringify({ id: c.id, undo: true }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setData((d) => {
+        if (!d) return d;
+        return {
+          ...d,
+          completadas: (d.completadas ?? []).filter((x) => !(x.t === c.t && (x.id ?? "") === (c.id ?? ""))),
+          pendientes: [...d.pendientes, { id: c.id as string, t: c.t, p: "media" }],
+        };
+      });
+    } catch {
+      setMarkErr("No se pudo deshacer, intenta de nuevo.");
+    }
+  }
+
+  if (!data) {
+    return (
+      <section className="card wide" aria-label="Datos personales">
+        <p className="sub">Datos personales</p>
+        <p className="lock-hint">Ingresa la clave para ver pendientes y finanzas.</p>
+        <form className="lock-form" onSubmit={submit}>
+          <input
+            type="password"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="clave"
+            autoComplete="current-password"
+            aria-label="Clave"
+          />
+          <button type="submit" disabled={loading}>
+            {loading ? "…" : "Abrir"}
+          </button>
+        </form>
+        {error && <p className="lock-err">{error}</p>}
+      </section>
+    );
+  }
+
+  const f = data.finanzas;
+  const maxCat = Math.max(1, ...f.categorias.map((c) => c.total));
+  const completadas = data.completadas ?? [];
+
+  return (
+    <section className="card wide" aria-label="Pendientes y finanzas">
+      <div className="cols">
+        <div>
+          <p className="sub">Pendientes</p>
+          <ul className="plist">
+            {data.pendientes.length === 0 && <li className="empty">Nada pendiente</li>}
+            {data.pendientes.map((p) => {
+              const done = Boolean(marked[p.id]);
+              return (
+                <li key={p.id} data-prio={p.p} className={done ? "done" : undefined}>
+                  <button
+                    type="button"
+                    className="pcheck"
+                    onClick={() => complete(p)}
+                    aria-pressed={done}
+                    aria-label={`Marcar como hecho: ${p.t}`}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 13l4 4L19 7" />
+                    </svg>
+                  </button>
+                  <span className="ptext">{p.t}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {markErr && <p className="errline">{markErr}</p>}
+          {completadas.length > 0 && (
+            <details className="donebox">
+              <summary>Completadas · {completadas.length}</summary>
+              <ul>
+                {completadas.map((c, i) => (
+                  <li key={c.id ?? i}>
+                    <button
+                      type="button"
+                      className="pcheck"
+                      onClick={() => undo(c)}
+                      aria-label={`Desmarcar: ${c.t}`}
+                      title="Desmarcar"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 13l4 4L19 7" />
+                      </svg>
+                    </button>
+                    <span>
+                      {c.t}
+                      {c.fecha ? <em> · {c.fecha}</em> : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+        <div>
+          <p className="sub">Gastos · {f.mesLabel}</p>
+          <p className="total">{clp.format(f.total)}</p>
+          <div className="bars">
+            {f.categorias.map((c) => (
+              <div className="barrow" key={c.nombre}>
+                <span className="bl">{c.nombre}</span>
+                <div className="bar">
+                  <i style={{ width: `${Math.round((c.total / maxCat) * 100)}%` }} />
+                </div>
+                <span className="bv">{clp.format(c.total)}</span>
+              </div>
+            ))}
+          </div>
+          {f.saldo && (
+            <p className="foot">
+              Saldo al {f.saldo.fecha}: {clp.format(f.saldo.monto)}
+            </p>
+          )}
+        </div>
+      </div>
+      <button className="lock-link" onClick={lock}>
+        Cerrar sesión
+      </button>
+    </section>
+  );
+}
