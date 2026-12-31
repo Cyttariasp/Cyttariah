@@ -77,3 +77,37 @@ p.note { margin: 18px 0 0; color: #6f86a6; font-size: .95rem; }
 .wx .temp { font-family: Georgia, "Times New Roman", serif; font-size: 2.2rem; font-weight: 500; color: #dbeafe; line-height: 1; }
 .wx .desc { color: #9fb3d1; font-size: .95rem; }
 .wx .meta { color: #6f86a6; font-size: .78rem; margin: 8px 0 0; }
+
+/* Tarjeta de datos personales (pendientes + finanzas) */
+.card.wide { grid-column: 1 / -1; text-align: left; padding: 30px 36px; align-items: stretch; }
+.cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 22px; } }
+.plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.plist li { display: flex; align-items: baseline; gap: 10px; color: #dbeafe; font-size: .95rem; }
+.plist li.empty { color: #6f86a6; }
+.pdot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #7dd3fc; transform: translateY(-1px); }
+.plist li[data-prio="alta"] .pdot { background: #7dd3fc; box-shadow: 0 0 8px rgba(125,211,252,.6); }
+.plist li[data-prio="media"] .pdot { background: #c4b5fd; }
+.plist li[data-prio="baja"] .pdot { background: #4b5f7d; }
+.total { margin: 4px 0 14px; font-family: Georgia, "Times New Roman", serif; font-size: 1.9rem; font-weight: 500; color: #e9f4ff; }
+.bars { display: grid; gap: 9px; }
+.barrow { display: grid; grid-template-columns: 108px 1fr auto; align-items: center; gap: 10px; font-size: .82rem; }
+.barrow .bl { color: #9fb3d1; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barrow .bar { height: 6px; border-radius: 6px; background: rgba(255,255,255,.07); overflow: hidden; }
+.barrow .bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #7dd3fc, #c4b5fd); }
+.barrow .bv { color: #dbeafe; font-variant-numeric: tabular-nums; }
+.foot { margin: 14px 0 0; color: #6f86a6; font-size: .78rem; }
+.lock-hint { margin: 2px 0 14px; color: #9fb3d1; font-size: .92rem; }
+.lock-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.lock-form input {
+  flex: 1 1 200px; padding: 10px 14px; border-radius: 12px; font-size: .95rem; color: #e8eefc;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); outline: none;
+}
+.lock-form input:focus { border-color: rgba(125,211,252,.55); }
+.lock-form button, .lock-link {
+  padding: 10px 18px; border-radius: 12px; font-size: .9rem; color: #0b1020; cursor: pointer;
+  background: linear-gradient(100deg, #bbe6fe, #adbefd); border: none; font-weight: 600;
+}
+.lock-form button:disabled { opacity: .6; cursor: default; }
+.lock-err { margin: 12px 0 0; color: #fca5a5; font-size: .85rem; }
+.lock-link { margin-top: 18px; padding: 0; background: none; color: #6f86a6; font-weight: 400; font-size: .78rem; text-decoration: underline; }
