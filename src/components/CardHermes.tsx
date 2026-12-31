@@ -6,12 +6,17 @@ const KEY_STORAGE = "cytt-dash-key";
 type Pendiente = { id: string; t: string; p: string };
 type Completada = { id?: string; t: string; fecha?: string };
 type Categoria = { nombre: string; total: number };
+type Serie = { label: string; total: number };
+type Movimiento = { f: string; c: string; m: number; cat: string };
 type Finanzas = {
   mes: string;
   mesLabel: string;
   total: number;
   categorias: Categoria[];
   saldo: { fecha: string; monto: number } | null;
+  mensual?: Serie[];
+  semanal?: Serie[];
+  movimientos?: Movimiento[];
 };
 type Summary = {
   updated: string;
@@ -162,6 +167,8 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
 
   const f = data.finanzas;
   const maxCat = Math.max(1, ...f.categorias.map((c) => c.total));
+  const maxMes = Math.max(1, ...(f.mensual ?? []).map((x) => x.total));
+  const maxSem = Math.max(1, ...(f.semanal ?? []).map((x) => x.total));
   const completadas = data.completadas ?? [];
 
   return (
@@ -240,6 +247,53 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
             <p className="foot">
               Saldo al {f.saldo.fecha}: {clp.format(f.saldo.monto)}
             </p>
+          )}
+
+          {(f.mensual ?? []).length > 0 && (
+            <div className="chartwrap">
+              <p className="ct">Por mes</p>
+              <div className="chart">
+                {(f.mensual ?? []).map((x) => (
+                  <div className="cbar" key={x.label} title={clp.format(x.total)}>
+                    <i style={{ height: `${Math.max(3, Math.round((x.total / maxMes) * 100))}%` }} />
+                    <span>{x.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(f.semanal ?? []).length > 0 && (
+            <div className="chartwrap">
+              <p className="ct">Por semana</p>
+              <div className="chart small">
+                {(f.semanal ?? []).map((x) => (
+                  <div className="cbar" key={x.label} title={clp.format(x.total)}>
+                    <i style={{ height: `${Math.max(3, Math.round((x.total / maxSem) * 100))}%` }} />
+                    <span>{x.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(f.movimientos ?? []).length > 0 && (
+            <div className="chartwrap">
+              <p className="ct">Últimos movimientos</p>
+              <ul className="movs">
+                {(f.movimientos ?? []).map((x, i) => (
+                  <li key={i}>
+                    <span className="mfd">
+                      {x.f.slice(8)}/{x.f.slice(5, 7)}
+                    </span>
+                    <span className="mnc" title={x.c}>
+                      {x.c}
+                    </span>
+                    <span className="mmv">{clp.format(x.m)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
         )}
