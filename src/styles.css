@@ -16,12 +16,14 @@ body {
   background: linear-gradient(180deg, rgba(3,7,14,.22) 0%, rgba(3,7,14,.5) 55%, rgba(3,7,14,.8) 100%);
 }
 /* Layout app con sidebar */
-.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; padding: 20px; gap: 20px; align-items: start; }
 .side {
-  position: sticky; top: 0; height: 100vh; padding: 30px 16px;
-  display: flex; flex-direction: column; gap: 26px;
-  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
-  border-right: 1px solid rgba(255,255,255,.07);
+  position: sticky; top: 20px; height: calc(100vh - 40px); padding: 26px 14px;
+  display: flex; flex-direction: column; gap: 24px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+  border: 1px solid rgba(255,255,255,.11);
+  box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
 }
 .side-brand { padding: 2px 12px 0; }
@@ -41,19 +43,19 @@ body {
 .side nav button:hover { background: rgba(255,255,255,.05); color: #dbeafe; }
 .side nav button.act { background: rgba(125,211,252,.12); border-color: rgba(125,211,252,.28); color: #e9f4ff; }
 .side-foot { margin: auto 0 0; padding: 0 12px; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: #4f6687; }
-.content { padding: 38px 44px 64px; max-width: 1120px; width: 100%; margin: 0 auto; }
+.content { padding: 18px 26px 56px; max-width: 1120px; width: 100%; margin: 0 auto; }
 @media (max-width: 860px) {
-  .app { grid-template-columns: 1fr; }
+  .app { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
   .side {
-    height: auto; flex-direction: row; align-items: center; gap: 10px; padding: 10px 14px; z-index: 5;
-    border-right: none; border-bottom: 1px solid rgba(255,255,255,.08);
+    top: 12px; height: auto; flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; z-index: 5;
+    border-radius: 20px;
   }
   .side-brand { padding: 0 6px 0 2px; }
   .side-brand .brand { font-size: 1.25rem; }
   .side nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
   .side nav button { padding: 8px 10px; white-space: nowrap; }
   .side-foot { display: none; }
-  .content { padding: 22px 16px 48px; }
+  .content { padding: 6px 4px 44px; }
 }
 #root { display: contents; }
 main { position: relative; }
