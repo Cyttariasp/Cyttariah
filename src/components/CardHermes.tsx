@@ -3,7 +3,8 @@ import type { FormEvent } from "react";
 
 const KEY_STORAGE = "cytt-dash-key";
 
-type Pendiente = { t: string; p: string };
+type Pendiente = { id: string; t: string; p: string };
+type Completada = { t: string; fecha?: string };
 type Categoria = { nombre: string; total: number };
 type Finanzas = {
   mes: string;
@@ -12,16 +13,25 @@ type Finanzas = {
   categorias: Categoria[];
   saldo: { fecha: string; monto: number } | null;
 };
-type Summary = { updated: string; pendientes: Pendiente[]; finanzas: Finanzas };
+type Summary = {
+  updated: string;
+  pendientes: Pendiente[];
+  completadas?: Completada[];
+  finanzas: Finanzas;
+};
 
 const clp = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", maximumFractionDigits: 0 });
+const hoyChile = () =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date());
 
 export default function CardHermes() {
   const [key, setKey] = useState<string>(() => localStorage.getItem(KEY_STORAGE) ?? "");
   const [input, setInput] = useState("");
   const [data, setData] = useState<Summary | null>(null);
   const [error, setError] = useState("");
+  const [markErr, setMarkErr] = useState("");
   const [loading, setLoading] = useState(false);
+  const [marked, setMarked] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!key) return;
@@ -64,6 +74,44 @@ export default function CardHermes() {
     setKey("");
     setData(null);
     setError("");
+    setMarked({});
+  }
+
+  async function complete(p: Pendiente) {
+    if (marked[p.id]) return;
+    setMarkErr("");
+    setMarked((m) => ({ ...m, [p.id]: true }));
+    try {
+      const res = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-dash-key": key },
+        body: JSON.stringify({ id: p.id }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      // deja ver la palomita unos segundos y luego la manda a "Completadas"
+      setTimeout(() => {
+        setData((d) => {
+          if (!d) return d;
+          return {
+            ...d,
+            pendientes: d.pendientes.filter((x) => x.id !== p.id),
+            completadas: [{ t: p.t, fecha: hoyChile() }, ...(d.completadas ?? [])].slice(0, 12),
+          };
+        });
+        setMarked((m) => {
+          const n = { ...m };
+          delete n[p.id];
+          return n;
+        });
+      }, 2400);
+    } catch {
+      setMarked((m) => {
+        const n = { ...m };
+        delete n[p.id];
+        return n;
+      });
+      setMarkErr("No se pudo guardar, intenta de nuevo.");
+    }
   }
 
   if (!data) {
@@ -91,6 +139,7 @@ export default function CardHermes() {
 
   const f = data.finanzas;
   const maxCat = Math.max(1, ...f.categorias.map((c) => c.total));
+  const completadas = data.completadas ?? [];
 
   return (
     <section className="card wide" aria-label="Pendientes y finanzas">
@@ -99,13 +148,40 @@ export default function CardHermes() {
           <p className="sub">Pendientes</p>
           <ul className="plist">
             {data.pendientes.length === 0 && <li className="empty">Nada pendiente</li>}
-            {data.pendientes.map((p, i) => (
-              <li key={i} data-prio={p.p}>
-                <span className="pdot" aria-hidden="true" />
-                {p.t}
-              </li>
-            ))}
+            {data.pendientes.map((p) => {
+              const done = Boolean(marked[p.id]);
+              return (
+                <li key={p.id} data-prio={p.p} className={done ? "done" : undefined}>
+                  <button
+                    type="button"
+                    className="pcheck"
+                    onClick={() => complete(p)}
+                    aria-pressed={done}
+                    aria-label={`Marcar como hecho: ${p.t}`}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 13l4 4L19 7" />
+                    </svg>
+                  </button>
+                  <span className="ptext">{p.t}</span>
+                </li>
+              );
+            })}
           </ul>
+          {markErr && <p className="errline">{markErr}</p>}
+          {completadas.length > 0 && (
+            <details className="donebox">
+              <summary>Completadas · {completadas.length}</summary>
+              <ul>
+                {completadas.map((c, i) => (
+                  <li key={i}>
+                    {c.t}
+                    {c.fecha ? <span> · {c.fecha}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
         <div>
           <p className="sub">Gastos · {f.mesLabel}</p>
