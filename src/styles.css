@@ -199,6 +199,22 @@ p.note { margin: 18px 0 0; color: #6f86a6; font-size: .95rem; }
 .movs .mnc { color: #dbeafe; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .movs .mmv { color: #9fb3d1; font-variant-numeric: tabular-nums; }
 .lock-hint { margin: 2px 0 14px; color: #9fb3d1; font-size: .92rem; }
+.addform { display: flex; gap: 8px; margin: 0 0 14px; }
+.addform input {
+  flex: 1; min-width: 0; padding: 9px 13px; border-radius: 12px; font-size: .9rem; color: #e8eefc;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); outline: none;
+}
+.addform input:focus { border-color: rgba(125,211,252,.55); }
+.addform select {
+  padding: 9px 8px; border-radius: 12px; font-size: .82rem; color: #dbeafe; cursor: pointer;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); outline: none;
+}
+.addform select option { background: #0b1424; color: #dbeafe; }
+.addform button {
+  flex: 0 0 auto; width: 38px; border-radius: 12px; border: none; cursor: pointer;
+  background: linear-gradient(100deg, #bbe6fe, #adbefd); color: #0b1020; font-size: 1.25rem; font-weight: 600; line-height: 1;
+}
+.addform button:disabled { opacity: .45; cursor: default; }
 .lock-form { display: flex; gap: 8px; flex-wrap: wrap; }
 .lock-form input {
   flex: 1 1 200px; padding: 10px 14px; border-radius: 12px; font-size: .95rem; color: #e8eefc;

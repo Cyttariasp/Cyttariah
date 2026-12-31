@@ -37,6 +37,9 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
   const [markErr, setMarkErr] = useState("");
   const [loading, setLoading] = useState(false);
   const [marked, setMarked] = useState<Record<string, boolean>>({});
+  const [newText, setNewText] = useState("");
+  const [newPrio, setNewPrio] = useState<"alta" | "media" | "baja">("media");
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     if (!key) return;
@@ -119,6 +122,29 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
     }
   }
 
+  async function addPend(e: FormEvent) {
+    e.preventDefault();
+    const t = newText.trim();
+    if (!t) return;
+    setAdding(true);
+    setMarkErr("");
+    try {
+      const res = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-dash-key": key },
+        body: JSON.stringify({ add: true, t, p: newPrio }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      const s = (await res.json()) as Summary;
+      setData(s);
+      setNewText("");
+    } catch {
+      setMarkErr("No se pudo agregar, intenta de nuevo.");
+    } finally {
+      setAdding(false);
+    }
+  }
+
   async function undo(c: Completada) {
     if (!c.id) return;
     setMarkErr("");
@@ -171,6 +197,8 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
   const maxSem = Math.max(1, ...(f.semanal ?? []).map((x) => x.total));
   const pct = f.saldo && f.saldo.monto > 0 ? Math.min(100, Math.round((f.total / f.saldo.monto) * 100)) : 0;
   const completadas = data.completadas ?? [];
+  const rank: Record<string, number> = { alta: 0, media: 1, baja: 2 };
+  const pendientesOrdenados = [...data.pendientes].sort((a, b) => (rank[a.p] ?? 1) - (rank[b.p] ?? 1));
 
   return (
     <section className="card wide" aria-label="Pendientes y finanzas">
@@ -178,9 +206,26 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
         {section !== "finanzas" && (
         <div>
           <p className="sub">Pendientes</p>
+          <form className="addform" onSubmit={addPend}>
+            <input
+              value={newText}
+              onChange={(e) => setNewText(e.target.value)}
+              placeholder="Nuevo pendiente…"
+              aria-label="Nuevo pendiente"
+              maxLength={200}
+            />
+            <select value={newPrio} onChange={(e) => setNewPrio(e.target.value as "alta" | "media" | "baja")} aria-label="Prioridad">
+              <option value="alta">Alta</option>
+              <option value="media">Media</option>
+              <option value="baja">Baja</option>
+            </select>
+            <button type="submit" disabled={adding || !newText.trim()} aria-label="Agregar pendiente">
+              +
+            </button>
+          </form>
           <ul className="plist">
-            {data.pendientes.length === 0 && <li className="empty">Nada pendiente</li>}
-            {data.pendientes.map((p) => {
+            {pendientesOrdenados.length === 0 && <li className="empty">Nada pendiente</li>}
+            {pendientesOrdenados.map((p) => {
               const done = Boolean(marked[p.id]);
               return (
                 <li key={p.id} data-prio={p.p} className={done ? "done" : undefined}>
