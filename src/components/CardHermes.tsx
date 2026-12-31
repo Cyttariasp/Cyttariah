@@ -24,7 +24,7 @@ const clp = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP",
 const hoyChile = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date());
 
-export default function CardHermes() {
+export default function CardHermes({ section = "todo" }: { section?: "todo" | "pendientes" | "finanzas" }) {
   const [key, setKey] = useState<string>(() => localStorage.getItem(KEY_STORAGE) ?? "");
   const [input, setInput] = useState("");
   const [data, setData] = useState<Summary | null>(null);
@@ -166,7 +166,8 @@ export default function CardHermes() {
 
   return (
     <section className="card wide" aria-label="Pendientes y finanzas">
-      <div className="cols">
+      <div className={section === "todo" ? "cols" : "cols solo"}>
+        {section !== "finanzas" && (
         <div>
           <p className="sub">Pendientes</p>
           <ul className="plist">
@@ -219,6 +220,8 @@ export default function CardHermes() {
             </details>
           )}
         </div>
+        )}
+        {section !== "pendientes" && (
         <div>
           <p className="sub">Gastos · {f.mesLabel}</p>
           <p className="total">{clp.format(f.total)}</p>
@@ -239,6 +242,7 @@ export default function CardHermes() {
             </p>
           )}
         </div>
+        )}
       </div>
       <button className="lock-link" onClick={lock}>
         Cerrar sesión

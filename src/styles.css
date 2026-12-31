@@ -2,21 +2,63 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  display: grid; place-items: center; min-height: 100vh; padding: 24px;
-  background: radial-gradient(1200px 800px at 15% 10%, #10203a 0%, #060a14 55%, #030509 100%);
+  min-height: 100vh; margin: 0;
+  background: #04080f;
   color: #e8eefc;
   font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
 }
-body::before {
-  content: ""; position: fixed; inset: -20%;
-  background:
-    radial-gradient(38% 38% at 25% 30%, rgba(56,189,248,.16), transparent 70%),
-    radial-gradient(34% 34% at 75% 65%, rgba(167,139,250,.14), transparent 70%);
-  filter: blur(20px); pointer-events: none;
+/* Fondo escénico (Scene.tsx) */
+.scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.scene svg { width: 100%; height: 100%; display: block; }
+.scene::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(3,7,14,.22) 0%, rgba(3,7,14,.5) 55%, rgba(3,7,14,.8) 100%);
+}
+/* Layout app con sidebar */
+.app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; padding: 20px; gap: 20px; align-items: start; }
+.side {
+  position: sticky; top: 20px; height: calc(100vh - 40px); padding: 26px 14px;
+  display: flex; flex-direction: column; gap: 24px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+  border: 1px solid rgba(255,255,255,.11);
+  box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.side-brand { padding: 2px 12px 0; }
+.side-brand .brand {
+  display: inline-block; font-family: Georgia, "Times New Roman", serif; font-size: 1.55rem; font-weight: 500;
+  background: linear-gradient(100deg, #bbe6fe 0%, #83d0fc 48%, #adbefd 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.side nav { display: grid; gap: 6px; }
+.side nav button {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px;
+  border-radius: 12px; border: 1px solid transparent; background: transparent; cursor: pointer;
+  color: #9fb3d1; font: inherit; font-size: .92rem; text-align: left;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.side nav button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.side nav button:hover { background: rgba(255,255,255,.05); color: #dbeafe; }
+.side nav button.act { background: rgba(125,211,252,.12); border-color: rgba(125,211,252,.28); color: #e9f4ff; }
+.side-foot { margin: auto 0 0; padding: 0 12px; font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: #4f6687; }
+.content { padding: 18px 26px 56px; max-width: 1120px; width: 100%; margin: 0 auto; }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
+  .side {
+    top: 12px; height: auto; flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; z-index: 5;
+    border-radius: 20px;
+  }
+  .side-brand { padding: 0 6px 0 2px; }
+  .side-brand .brand { font-size: 1.25rem; }
+  .side nav { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+  .side nav button { padding: 8px 10px; white-space: nowrap; }
+  .side-foot { display: none; }
+  .content { padding: 6px 4px 44px; }
 }
 #root { display: contents; }
-main { position: relative; width: 100%; max-width: 980px; }
+main { position: relative; }
 .grid {
   display: grid; gap: 18px; text-align: center;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: stretch;
@@ -81,6 +123,7 @@ p.note { margin: 18px 0 0; color: #6f86a6; font-size: .95rem; }
 /* Tarjeta de datos personales (pendientes + finanzas) */
 .card.wide { grid-column: 1 / -1; text-align: left; padding: 30px 36px; align-items: stretch; }
 .cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; }
+.cols.solo { grid-template-columns: 1fr; max-width: 680px; }
 @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 22px; } }
 .plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .plist li { display: flex; align-items: baseline; gap: 10px; color: #dbeafe; font-size: .95rem; }
