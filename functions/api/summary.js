@@ -49,11 +49,36 @@ export async function onRequestPost({ request, env }) {
   const s = JSON.parse(raw);
   s.pendientes = Array.isArray(s.pendientes) ? s.pendientes : [];
   s.completadas = Array.isArray(s.completadas) ? s.completadas : [];
+  const undo = body?.undo === true;
+
+  if (undo) {
+    // deshacer: vuelve a pendientes (prioridad media) y avisa al sync del host
+    const cidx = s.completadas.findIndex((c) => c && c.id === id);
+    if (cidx !== -1) {
+      const [c] = s.completadas.splice(cidx, 1);
+      s.pendientes.push({ id: c.id || id, t: c.t, p: "media" });
+      s.updated = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+      await env.DATA.put("summary", JSON.stringify(s));
+
+      const uraw = await env.DATA.get("undone");
+      let u = [];
+      try {
+        u = uraw ? JSON.parse(uraw) : [];
+      } catch {
+        u = [];
+      }
+      if (!u.includes(id)) {
+        u.push(id);
+        await env.DATA.put("undone", JSON.stringify(u));
+      }
+    }
+    return new Response(JSON.stringify(s), { headers: JSON_HEADERS });
+  }
 
   const idx = s.pendientes.findIndex((p) => p.id === id);
   if (idx !== -1) {
     const [p] = s.pendientes.splice(idx, 1);
-    s.completadas = [{ t: p.t, fecha: todayChile() }, ...s.completadas].slice(0, 12);
+    s.completadas = [{ id: p.id, t: p.t, fecha: todayChile() }, ...s.completadas].slice(0, 12);
     s.updated = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
     await env.DATA.put("summary", JSON.stringify(s));
 

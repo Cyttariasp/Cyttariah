@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 const KEY_STORAGE = "cytt-dash-key";
 
 type Pendiente = { id: string; t: string; p: string };
-type Completada = { t: string; fecha?: string };
+type Completada = { id?: string; t: string; fecha?: string };
 type Categoria = { nombre: string; total: number };
 type Finanzas = {
   mes: string;
@@ -114,6 +114,29 @@ export default function CardHermes() {
     }
   }
 
+  async function undo(c: Completada) {
+    if (!c.id) return;
+    setMarkErr("");
+    try {
+      const res = await fetch("/api/summary", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-dash-key": key },
+        body: JSON.stringify({ id: c.id, undo: true }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setData((d) => {
+        if (!d) return d;
+        return {
+          ...d,
+          completadas: (d.completadas ?? []).filter((x) => !(x.t === c.t && (x.id ?? "") === (c.id ?? ""))),
+          pendientes: [...d.pendientes, { id: c.id as string, t: c.t, p: "media" }],
+        };
+      });
+    } catch {
+      setMarkErr("No se pudo deshacer, intenta de nuevo.");
+    }
+  }
+
   if (!data) {
     return (
       <section className="card wide" aria-label="Datos personales">
@@ -174,9 +197,22 @@ export default function CardHermes() {
               <summary>Completadas · {completadas.length}</summary>
               <ul>
                 {completadas.map((c, i) => (
-                  <li key={i}>
-                    {c.t}
-                    {c.fecha ? <span> · {c.fecha}</span> : null}
+                  <li key={c.id ?? i}>
+                    <button
+                      type="button"
+                      className="pcheck"
+                      onClick={() => undo(c)}
+                      aria-label={`Desmarcar: ${c.t}`}
+                      title="Desmarcar"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 13l4 4L19 7" />
+                      </svg>
+                    </button>
+                    <span>
+                      {c.t}
+                      {c.fecha ? <em> · {c.fecha}</em> : null}
+                    </span>
                   </li>
                 ))}
               </ul>

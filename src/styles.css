@@ -103,9 +103,12 @@ p.note { margin: 18px 0 0; color: #6f86a6; font-size: .95rem; }
 .donebox { margin-top: 18px; color: #7f96b5; font-size: .84rem; }
 .donebox summary { cursor: pointer; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: #6f86a6; }
 .donebox summary:hover { color: #9fb3d1; }
-.donebox ul { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; }
-.donebox li { color: #8fa5c2; }
-.donebox li span { color: #5f7797; }
+.donebox ul { margin: 10px 0 0; padding-left: 0; list-style: none; display: grid; gap: 7px; }
+.donebox li { display: flex; align-items: flex-start; gap: 10px; color: #8fa5c2; }
+.donebox li span { flex: 1; }
+.donebox li em { color: #5f7797; font-style: normal; }
+.donebox .pcheck { background: linear-gradient(100deg, #bbe6fe, #adbefd); border-color: transparent; color: #0b1020; opacity: .75; }
+.donebox .pcheck:hover { opacity: 1; }
 .pdot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: #7dd3fc; transform: translateY(-1px); }
 .plist li[data-prio="alta"] .pdot { background: #7dd3fc; box-shadow: 0 0 8px rgba(125,211,252,.6); }
 .plist li[data-prio="media"] .pdot { background: #c4b5fd; }
