@@ -5,6 +5,7 @@ import type { View } from "./components/Sidebar.tsx";
 import HeaderGreeting from "./components/HeaderGreeting.tsx";
 import CardClock from "./components/CardClock.tsx";
 import CardWeather from "./components/CardWeather.tsx";
+import CardHabits from "./components/CardHabits.tsx";
 import CardHermes from "./components/CardHermes.tsx";
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
             <div className="grid">
               <CardClock />
               <CardWeather />
+              <CardHabits />
               <CardHermes />
             </div>
           )}

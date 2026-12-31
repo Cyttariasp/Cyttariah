@@ -76,6 +76,7 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
     localStorage.setItem(KEY_STORAGE, clean);
     setKey(clean);
     setInput("");
+    window.dispatchEvent(new Event("cytt-key"));
   }
 
   function lock() {
@@ -84,6 +85,7 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
     setData(null);
     setError("");
     setMarked({});
+    window.dispatchEvent(new Event("cytt-key"));
   }
 
   async function complete(p: Pendiente) {
