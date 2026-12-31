@@ -25,7 +25,7 @@ export default function CardClock() {
 
   return (
     <section className="card">
-      <h1>cyttaria</h1>
+      <h1><span className="brand">cyttaria</span></h1>
       <p className="sub">Sitio en construcción</p>
       <p className="note">
         En proceso<span className="dot"></span>
