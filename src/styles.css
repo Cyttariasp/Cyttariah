@@ -164,6 +164,19 @@ p.note { margin: 18px 0 0; color: #6f86a6; font-size: .95rem; }
 .barrow .bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #7dd3fc, #c4b5fd); }
 .barrow .bv { color: #dbeafe; font-variant-numeric: tabular-nums; }
 .foot { margin: 14px 0 0; color: #6f86a6; font-size: .78rem; }
+.budget { margin-top: 14px; }
+.bbar {
+  height: 10px; border-radius: 999px; overflow: hidden;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08);
+}
+.bbar i {
+  display: block; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #7dd3fc, #c4b5fd);
+  transition: width .6s ease;
+}
+.blab { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; font-size: .84rem; color: #dbeafe; }
+.blab .bpct { color: #7dd3fc; font-weight: 600; font-variant-numeric: tabular-nums; }
+.budget .foot { margin-top: 4px; }
 .chartwrap { margin-top: 20px; }
 .chartwrap .ct { margin: 0 0 8px; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: #6f86a6; }
 .chart { display: flex; align-items: flex-end; gap: 8px; height: 76px; }

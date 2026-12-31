@@ -169,6 +169,7 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
   const maxCat = Math.max(1, ...f.categorias.map((c) => c.total));
   const maxMes = Math.max(1, ...(f.mensual ?? []).map((x) => x.total));
   const maxSem = Math.max(1, ...(f.semanal ?? []).map((x) => x.total));
+  const pct = f.saldo && f.saldo.monto > 0 ? Math.min(100, Math.round((f.total / f.saldo.monto) * 100)) : 0;
   const completadas = data.completadas ?? [];
 
   return (
@@ -232,22 +233,66 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
         <div>
           <p className="sub">Gastos · {f.mesLabel}</p>
           <p className="total">{clp.format(f.total)}</p>
-          <div className="bars">
-            {f.categorias.map((c) => (
-              <div className="barrow" key={c.nombre}>
-                <span className="bl">{c.nombre}</span>
-                <div className="bar">
-                  <i style={{ width: `${Math.round((c.total / maxCat) * 100)}%` }} />
+          {section === "todo" ? (
+            <>
+              {f.saldo && (
+                <div className="budget">
+                  <div
+                    className="bbar"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={pct}
+                    aria-label="Porcentaje del saldo usado este mes"
+                  >
+                    <i style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="blab">
+                    <span>Gastado {clp.format(f.total)}</span>
+                    <span className="bpct">{pct}%</span>
+                  </div>
+                  <p className="foot">
+                    de {clp.format(f.saldo.monto)} disponibles · quedan {clp.format(Math.max(0, f.saldo.monto - f.total))}
+                  </p>
                 </div>
-                <span className="bv">{clp.format(c.total)}</span>
+              )}
+              {(f.movimientos ?? []).length > 0 && (
+                <div className="chartwrap">
+                  <p className="ct">Últimos gastos</p>
+                  <ul className="movs">
+                    {(f.movimientos ?? []).slice(0, 4).map((x, i) => (
+                      <li key={i}>
+                        <span className="mfd">
+                          {x.f.slice(8)}/{x.f.slice(5, 7)}
+                        </span>
+                        <span className="mnc" title={x.c}>
+                          {x.c}
+                        </span>
+                        <span className="mmv">{clp.format(x.m)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="bars">
+                {f.categorias.map((c) => (
+                  <div className="barrow" key={c.nombre}>
+                    <span className="bl">{c.nombre}</span>
+                    <div className="bar">
+                      <i style={{ width: `${Math.round((c.total / maxCat) * 100)}%` }} />
+                    </div>
+                    <span className="bv">{clp.format(c.total)}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          {f.saldo && (
-            <p className="foot">
-              Saldo al {f.saldo.fecha}: {clp.format(f.saldo.monto)}
-            </p>
-          )}
+              {f.saldo && (
+                <p className="foot">
+                  Saldo al {f.saldo.fecha}: {clp.format(f.saldo.monto)}
+                </p>
+              )}
 
           {(f.mensual ?? []).length > 0 && (
             <div className="chartwrap">
@@ -294,6 +339,8 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
                 ))}
               </ul>
             </div>
+          )}
+            </>
           )}
         </div>
         )}
