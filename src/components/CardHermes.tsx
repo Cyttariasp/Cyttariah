@@ -6,12 +6,17 @@ const KEY_STORAGE = "cytt-dash-key";
 type Pendiente = { id: string; t: string; p: string };
 type Completada = { id?: string; t: string; fecha?: string };
 type Categoria = { nombre: string; total: number };
+type Serie = { label: string; total: number };
+type Movimiento = { f: string; c: string; m: number; cat: string };
 type Finanzas = {
   mes: string;
   mesLabel: string;
   total: number;
   categorias: Categoria[];
   saldo: { fecha: string; monto: number } | null;
+  mensual?: Serie[];
+  semanal?: Serie[];
+  movimientos?: Movimiento[];
 };
 type Summary = {
   updated: string;
@@ -162,6 +167,9 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
 
   const f = data.finanzas;
   const maxCat = Math.max(1, ...f.categorias.map((c) => c.total));
+  const maxMes = Math.max(1, ...(f.mensual ?? []).map((x) => x.total));
+  const maxSem = Math.max(1, ...(f.semanal ?? []).map((x) => x.total));
+  const pct = f.saldo && f.saldo.monto > 0 ? Math.min(100, Math.round((f.total / f.saldo.monto) * 100)) : 0;
   const completadas = data.completadas ?? [];
 
   return (
@@ -225,21 +233,114 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
         <div>
           <p className="sub">Gastos · {f.mesLabel}</p>
           <p className="total">{clp.format(f.total)}</p>
-          <div className="bars">
-            {f.categorias.map((c) => (
-              <div className="barrow" key={c.nombre}>
-                <span className="bl">{c.nombre}</span>
-                <div className="bar">
-                  <i style={{ width: `${Math.round((c.total / maxCat) * 100)}%` }} />
+          {section === "todo" ? (
+            <>
+              {f.saldo && (
+                <div className="budget">
+                  <div
+                    className="bbar"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={pct}
+                    aria-label="Porcentaje del saldo usado este mes"
+                  >
+                    <i style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="blab">
+                    <span>Gastado {clp.format(f.total)}</span>
+                    <span className="bpct">{pct}%</span>
+                  </div>
+                  <p className="foot">
+                    de {clp.format(f.saldo.monto)} disponibles · quedan {clp.format(Math.max(0, f.saldo.monto - f.total))}
+                  </p>
                 </div>
-                <span className="bv">{clp.format(c.total)}</span>
+              )}
+              {(f.movimientos ?? []).length > 0 && (
+                <div className="chartwrap">
+                  <p className="ct">Últimos gastos</p>
+                  <ul className="movs">
+                    {(f.movimientos ?? []).slice(0, 4).map((x, i) => (
+                      <li key={i}>
+                        <span className="mfd">
+                          {x.f.slice(8)}/{x.f.slice(5, 7)}
+                        </span>
+                        <span className="mnc" title={x.c}>
+                          {x.c}
+                        </span>
+                        <span className="mmv">{clp.format(x.m)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="bars">
+                {f.categorias.map((c) => (
+                  <div className="barrow" key={c.nombre}>
+                    <span className="bl">{c.nombre}</span>
+                    <div className="bar">
+                      <i style={{ width: `${Math.round((c.total / maxCat) * 100)}%` }} />
+                    </div>
+                    <span className="bv">{clp.format(c.total)}</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-          {f.saldo && (
-            <p className="foot">
-              Saldo al {f.saldo.fecha}: {clp.format(f.saldo.monto)}
-            </p>
+              {f.saldo && (
+                <p className="foot">
+                  Saldo al {f.saldo.fecha}: {clp.format(f.saldo.monto)}
+                </p>
+              )}
+
+          {(f.mensual ?? []).length > 0 && (
+            <div className="chartwrap">
+              <p className="ct">Por mes</p>
+              <div className="chart">
+                {(f.mensual ?? []).map((x) => (
+                  <div className="cbar" key={x.label} title={clp.format(x.total)}>
+                    <i style={{ height: `${Math.max(3, Math.round((x.total / maxMes) * 100))}%` }} />
+                    <span>{x.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(f.semanal ?? []).length > 0 && (
+            <div className="chartwrap">
+              <p className="ct">Por semana</p>
+              <div className="chart small">
+                {(f.semanal ?? []).map((x) => (
+                  <div className="cbar" key={x.label} title={clp.format(x.total)}>
+                    <i style={{ height: `${Math.max(3, Math.round((x.total / maxSem) * 100))}%` }} />
+                    <span>{x.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(f.movimientos ?? []).length > 0 && (
+            <div className="chartwrap">
+              <p className="ct">Últimos movimientos</p>
+              <ul className="movs">
+                {(f.movimientos ?? []).map((x, i) => (
+                  <li key={i}>
+                    <span className="mfd">
+                      {x.f.slice(8)}/{x.f.slice(5, 7)}
+                    </span>
+                    <span className="mnc" title={x.c}>
+                      {x.c}
+                    </span>
+                    <span className="mmv">{clp.format(x.m)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+            </>
           )}
         </div>
         )}
