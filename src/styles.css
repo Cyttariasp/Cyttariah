@@ -126,6 +126,11 @@ p.note { margin: 18px 0 0; color: #6f86a6; font-size: .95rem; }
 .cols.solo { grid-template-columns: 1fr; max-width: 680px; }
 @media (max-width: 760px) { .cols { grid-template-columns: 1fr; gap: 22px; } }
 .plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pgroup + .pgroup { margin-top: 14px; }
+.pglabel { margin: 0 0 8px; font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: #6f86a6; }
+.pglabel[data-prio="alta"] { color: #7dd3fc; }
+.pglabel[data-prio="media"] { color: #b4a7f5; }
+.pglabel[data-prio="baja"] { color: #5f7797; }
 .plist li { display: flex; align-items: baseline; gap: 10px; color: #dbeafe; font-size: .95rem; }
 .plist li { align-items: flex-start; transition: opacity .4s ease; }
 .plist li.empty { color: #6f86a6; }

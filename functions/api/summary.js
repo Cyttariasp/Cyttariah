@@ -55,7 +55,7 @@ export async function onRequestPost({ request, env }) {
     const sa = JSON.parse(rawAdd);
     sa.pendientes = Array.isArray(sa.pendientes) ? sa.pendientes : [];
     if (!sa.pendientes.some((x) => x.id === newId)) {
-      sa.pendientes.push({ id: newId, t, p });
+      sa.pendientes.unshift({ id: newId, t, p });
       sa.updated = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
       await env.DATA.put("summary", JSON.stringify(sa));
 
@@ -94,7 +94,7 @@ export async function onRequestPost({ request, env }) {
     const cidx = s.completadas.findIndex((c) => c && c.id === id);
     if (cidx !== -1) {
       const [c] = s.completadas.splice(cidx, 1);
-      s.pendientes.push({ id: c.id || id, t: c.t, p: "media" });
+      s.pendientes.push({ id: c.id || id, t: c.t, p: c.p || "media" });
       s.updated = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
       await env.DATA.put("summary", JSON.stringify(s));
 
@@ -116,7 +116,7 @@ export async function onRequestPost({ request, env }) {
   const idx = s.pendientes.findIndex((p) => p.id === id);
   if (idx !== -1) {
     const [p] = s.pendientes.splice(idx, 1);
-    s.completadas = [{ id: p.id, t: p.t, fecha: todayChile() }, ...s.completadas].slice(0, 12);
+    s.completadas = [{ id: p.id, t: p.t, fecha: todayChile(), p: p.p }, ...s.completadas].slice(0, 12);
     s.updated = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
     await env.DATA.put("summary", JSON.stringify(s));
 

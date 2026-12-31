@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
 const KEY_STORAGE = "cytt-dash-key";
+const PRIO_LABEL = { alta: "Alta prioridad", media: "Media", baja: "Baja" } as const;
 
 type Pendiente = { id: string; t: string; p: string };
-type Completada = { id?: string; t: string; fecha?: string };
+type Completada = { id?: string; t: string; fecha?: string; p?: string };
 type Categoria = { nombre: string; total: number };
 type Serie = { label: string; total: number };
 type Movimiento = { f: string; c: string; m: number; cat: string };
@@ -160,7 +161,7 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
         return {
           ...d,
           completadas: (d.completadas ?? []).filter((x) => !(x.t === c.t && (x.id ?? "") === (c.id ?? ""))),
-          pendientes: [...d.pendientes, { id: c.id as string, t: c.t, p: "media" }],
+          pendientes: [...d.pendientes, { id: c.id as string, t: c.t, p: c.p ?? "media" }],
         };
       });
     } catch {
@@ -223,28 +224,43 @@ export default function CardHermes({ section = "todo" }: { section?: "todo" | "p
               +
             </button>
           </form>
-          <ul className="plist">
-            {pendientesOrdenados.length === 0 && <li className="empty">Nada pendiente</li>}
-            {pendientesOrdenados.map((p) => {
-              const done = Boolean(marked[p.id]);
-              return (
-                <li key={p.id} data-prio={p.p} className={done ? "done" : undefined}>
-                  <button
-                    type="button"
-                    className="pcheck"
-                    onClick={() => complete(p)}
-                    aria-pressed={done}
-                    aria-label={`Marcar como hecho: ${p.t}`}
-                  >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M5 13l4 4L19 7" />
-                    </svg>
-                  </button>
-                  <span className="ptext">{p.t}</span>
-                </li>
-              );
-            })}
-          </ul>
+          {pendientesOrdenados.length === 0 && (
+            <ul className="plist">
+              <li className="empty">Nada pendiente</li>
+            </ul>
+          )}
+          {(["alta", "media", "baja"] as const).map((prio) => {
+            const items = pendientesOrdenados.filter((p) => (p.p ?? "media") === prio);
+            if (items.length === 0) return null;
+            return (
+              <div className="pgroup" key={prio}>
+                <p className="pglabel" data-prio={prio}>
+                  {PRIO_LABEL[prio]}
+                </p>
+                <ul className="plist">
+                  {items.map((p) => {
+                    const done = Boolean(marked[p.id]);
+                    return (
+                      <li key={p.id} data-prio={p.p} className={done ? "done" : undefined}>
+                        <button
+                          type="button"
+                          className="pcheck"
+                          onClick={() => complete(p)}
+                          aria-pressed={done}
+                          aria-label={`Marcar como hecho: ${p.t}`}
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M5 13l4 4L19 7" />
+                          </svg>
+                        </button>
+                        <span className="ptext">{p.t}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
           {markErr && <p className="errline">{markErr}</p>}
           {completadas.length > 0 && (
             <details className="donebox">
