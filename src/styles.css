@@ -6,7 +6,7 @@ body {
   background: radial-gradient(1200px 800px at 15% 10%, #10203a 0%, #060a14 55%, #030509 100%);
   color: #e8eefc;
   font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 body::before {
   content: ""; position: fixed; inset: -20%;
@@ -16,18 +16,38 @@ body::before {
   filter: blur(20px); pointer-events: none;
 }
 #root { display: contents; }
-main { position: relative; text-align: center; max-width: 640px; display: grid; gap: 18px; }
+main { position: relative; width: 100%; max-width: 980px; }
+.grid {
+  display: grid; gap: 18px; text-align: center;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: stretch;
+}
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.greet {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 0 4px 22px; text-align: left;
+}
+.greet .hello {
+  margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 500;
+  font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: .01em;
+  background: linear-gradient(100deg, #e9f4ff 20%, #7dd3fc 75%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.greet .date { margin: 0; color: #7f96b5; font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; }
 .card {
   padding: 56px 48px; border-radius: 28px;
   background: linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
   border: 1px solid rgba(255,255,255,.10);
   box-shadow: 0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  display: flex; flex-direction: column; justify-content: center;
 }
 h1 {
   margin: 0 0 14px; font-family: Georgia, "Times New Roman", serif;
   font-weight: 500; font-size: clamp(2.4rem, 7vw, 4rem); letter-spacing: .02em;
-  background: linear-gradient(100deg, #e9f4ff 10%, #7dd3fc 45%, #c4b5fd 85%);
+}
+h1 .brand {
+  display: inline-block;
+  background: linear-gradient(100deg, #bbe6fe 0%, #83d0fc 48%, #adbefd 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 p.sub { margin: 0 0 6px; font-size: 1rem; letter-spacing: .28em; text-transform: uppercase; color: #9fb3d1; }
